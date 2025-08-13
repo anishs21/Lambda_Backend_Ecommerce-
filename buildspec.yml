@@ -1,0 +1,26 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo Installing dependencies...
+      - npm install
+
+  build:
+    commands:
+      - echo Packaging Lambda function...
+      - zip -r lambda_function.zip . -x "*.git*" "*.DS_Store" "node_modules/aws-sdk/*"
+
+  post_build:
+    commands:
+      - echo Updating Lambda function in AWS...
+      - aws lambda update-function-code \
+          --function-name MyLambdaFunctionName \
+          --zip-file fileb://lambda_function.zip \
+          --region us-east-1
+
+artifacts:
+  files:
+    - lambda_function.zip
